@@ -17,7 +17,7 @@ ORDER BY started DESC;
 
 | Project | Question it answers | Tools | Status |
 | --- | --- | --- | --- |
-| Sales pipeline analysis | Which deals close, how fast, and what slows them down? | SQL | In progress |
+| [Sales pipeline analysis](https://github.com/euisaq/sales-pipeline-analysis) | Which deals close, how fast, and what slows them down? | SQL | Demo (synthetic data, to be replaced) |
 | From messy sheet to dashboard | Turning a raw public dataset into a one-page view a manager can use | Excel | Soon |
 | A world in numbers | What global development data says about where growth is happening | Tableau | Soon |
 | Management report | A monthly performance report built the way a real team would read it | Power BI | Soon |
