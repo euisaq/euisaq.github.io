@@ -1,40 +1,49 @@
-# Portfolio home: design reference
+# euisaq.github.io
 
-This is a design mockup created in a visual design tool, exported as a
-standalone page. Treat it as a REFERENCE MOCKUP, not production code:
-the markup and inline styles carry the design's precise values — colors,
-font sizes, spacing, radii, shadows, layout — which an implementation
-should replicate faithfully in its own components and styling system
-rather than copy wholesale.
+The personal portfolio of **Isaque Alves**, a Business Analytics master's student at ISCTE in Lisbon.
 
-## Contents
+**Live site:** [euisaq.github.io](https://euisaq.github.io)
 
-- `Main.dc.html` — the artboard (a Design Component: an `<x-dc>`
-  template + a small logic class). The values to replicate live in its
-  inline `style="…"` attributes and the `<helmet><style>` block.
-- `assets/` — files uploaded to the design (images, fonts, media)
-- `support.js`, `vendor/` — what the page needs to run in a browser; not part
-  of the design.
+The site is a single gallery of data projects. It opens with a SQL query instead of a bio, and the project grid underneath reads like the query's results:
 
-## Uploaded files
+```sql
+SELECT *
+FROM projects
+WHERE author = 'Isaque Alves'
+ORDER BY started DESC;
+```
 
-Images, fonts and media uploaded to the design are written once each under
-`assets/` — 1 in this export — and the exported files refer to them there. A
-reference a script puts together while the page runs (for example
-`"/_blob/" + id`) is not rewritten and does not load from this folder.
+## Projects
 
-## Google Fonts
+| Project | Question it answers | Tools | Status |
+| --- | --- | --- | --- |
+| Sales pipeline analysis | Which deals close, how fast, and what slows them down? | SQL | In progress |
+| From messy sheet to dashboard | Turning a raw public dataset into a one-page view a manager can use | Excel | Soon |
+| A world in numbers | What global development data says about where growth is happening | Tableau | Soon |
+| Management report | A monthly performance report built the way a real team would read it | Power BI | Soon |
+| Where data centers are rising | Capacity and investment trends from public sources, end to end | Python, Pandas | Soon |
+| Is VDC worth it? | The business case for digital construction tools in data center builds | Python (master's thesis) | 2027 |
 
-Packed under `vendor/google-fonts/`, with their licenses in `LICENSES.txt` there: Geist, Geist Mono.
+Each project gets its own repository with the code, the data source and a short write-up of what I found. Its card on the site will link straight to it as it ships.
 
-## Viewing
+## How the site is built
 
-Extract the .zip, then double-click `Main.dc.html`. What it links on the web
-loads only while online. Files ending in .jsx need a compiler from the web, so
-parts of the page built from them work only while online.
+- **One file.** Everything is in `index.html`: hand-written HTML and CSS, with no framework, no build step and no JavaScript.
+- **Design.** A dark, minimal layout, set in [Geist](https://vercel.com/font) and Geist Mono from Google Fonts, with one blue accent. It was prototyped on a design canvas first, then rebuilt as a standalone page.
+- **Charts.** The project previews are drawn with plain CSS bars and inline SVG, so the page loads fast and stays sharp at any size.
+- **Responsive.** The grid drops from two columns to one on phones, with no media-query juggling.
+- **Hosting.** Served for free by GitHub Pages straight from the `main` branch.
 
-Opened that way, the page shows the design as it was exported. If part of it
-stays blank, it may load module scripts, a script over 2 MB, or files of its
-own. To see those, or your own edits to these files, open it through a local
-web server: for example, run `python3 -I -m http.server --bind localhost` in
-this folder, open http://localhost:8000 and click `Main.dc.html`.
+## Run it locally
+
+```bash
+git clone https://github.com/euisaq/euisaq.github.io.git
+cd euisaq.github.io
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Contact
+
+[LinkedIn](https://www.linkedin.com/in/isaque--alves/)
