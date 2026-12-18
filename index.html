@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isaque Alves</title>
+<meta name="description" content="Data projects by Isaque Alves: SQL, Excel, Tableau, Power BI and Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0a0a0b;color:#ededed;font:16px/1.6 Geist,Inter,system-ui,sans-serif}
+a{color:#ededed;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{padding:28px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.me{display:flex;align-items:center;gap:12px;font-weight:500;font-size:20px;letter-spacing:-.01em}
+.me img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #2a2a30}
+.links a{color:#a1a1aa;padding:10px 12px;font-size:15px}.links a:hover{color:#fff}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+header{padding:48px 0 72px}
+.win{max-width:760px;border:1px solid #1c1c20;border-radius:12px;background:#121214;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #1c1c20}
+.bar i{width:10px;height:10px;border-radius:50%;background:#2a2a30}
+.mono{font-family:'Geist Mono',monospace}
+.bar span{margin-left:8px;font-size:13px;color:#8a8a94}
+pre{margin:0;padding:26px 24px;font-size:clamp(15px,1.8vw,19px);line-height:1.75;color:#d4d4d8;white-space:pre-wrap;overflow-wrap:anywhere}
+.k{color:#7aa2ff}.s{color:#a5d6a7}.c{color:#8a8a94}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:48px 24px;padding-bottom:96px}
+.card{display:flex;flex-direction:column;gap:16px}
+.thumb{aspect-ratio:4/3;background:#121214;border:1px solid #1c1c20;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:9%;transition:border-color .2s}
+.card:hover .thumb{border-color:#3a3a42}
+.thumb svg{width:100%;height:100%}
+.bars{width:100%;height:100%;display:flex;align-items:flex-end;gap:4%}.bars i{flex:1;border-radius:4px 4px 0 0}
+.g{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 2fr;gap:8px}
+.g b{background:#1c1c20;border-radius:6px}.g .a{background:#7aa2ff}
+.wide{grid-column:span 2;background:#1c1c20;border-radius:6px;display:flex;align-items:flex-end;gap:6px;padding:12px}
+.wide i{flex:1;background:#2e2e33;border-radius:2px}.wide i.a{background:#7aa2ff}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.meta h2{margin:0;font-size:18px;font-weight:500;line-height:1.3}
+.meta p{margin:4px 0 0;color:#8a8a94;font-family:'Geist Mono',monospace;font-size:13px}
+.meta span{flex:none;font-family:'Geist Mono',monospace;font-size:13px;color:#8a8a94}
+footer{border-top:1px solid #1c1c20;padding:28px 0 40px;font-size:14px;color:#8a8a94}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<a class="me" href="#top"><img src="data:image/jpeg;base64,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" alt="Isaque Alves">Isaque Alves</a>
+<div class="links"><a href="#work">Work</a><a href="https://www.linkedin.com/">LinkedIn</a><a href="https://github.com/euisaq">GitHub</a></div>
+</nav>
+<header id="top">
+<h1>Isaque Alves: projects</h1>
+<div class="win">
+<div class="bar"><i></i><i></i><i></i><span class="mono">projects.sql</span></div>
+<pre class="mono"><span class="k">SELECT</span> *
+<span class="k">FROM</span> projects
+<span class="k">WHERE</span> author = <span class="s">'Isaque Alves'</span>
+<span class="k">ORDER BY</span> started <span class="k">DESC</span>;
+
+<span class="c">-- 6 rows returned, scroll down</span></pre>
+</div>
+</header>
+<main id="work" class="grid">
+<a class="card" href="#work"><div class="thumb"><div class="bars"><i style="height:30%;background:#26262b"></i><i style="height:46%;background:#26262b"></i><i style="height:40%;background:#26262b"></i><i style="height:58%;background:#26262b"></i><i style="height:52%;background:#26262b"></i><i style="height:70%;background:#26262b"></i><i style="height:64%;background:#26262b"></i><i style="height:92%;background:#7aa2ff"></i></div></div><div class="meta"><div><h2>Sales pipeline analysis</h2><p>sales_pipeline.sql · SQL</p></div><span>In progress</span></div></a>
+<a class="card" href="#work"><div class="thumb"><div class="g"><b></b><b></b><b class="a"></b><div class="wide"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i class="a" style="height:85%"></i></div><b></b></div></div><div class="meta"><div><h2>From messy sheet to dashboard</h2><p>cleanup.xlsx · Excel</p></div><span>Soon</span></div></a>
+<a class="card" href="#work"><div class="thumb"><svg viewBox="0 0 400 260" aria-hidden="true"><g fill="#2a2a30"><circle cx="40" cy="60" r="10"/><circle cx="90" cy="110" r="16"/><circle cx="150" cy="70" r="8"/><circle cx="200" cy="150" r="22"/><circle cx="250" cy="90" r="12"/><circle cx="60" cy="190" r="14"/><circle cx="130" cy="210" r="9"/><circle cx="310" cy="200" r="18"/><circle cx="360" cy="130" r="10"/></g><circle cx="300" cy="60" r="34" fill="#7aa2ff"/><circle cx="170" cy="40" r="6" fill="#7aa2ff"/></svg></div><div class="meta"><div><h2>A world in numbers</h2><p>world_data.twbx · Tableau</p></div><span>Soon</span></div></a>
+<a class="card" href="#work"><div class="thumb"><div class="bars"><i style="height:62%;background:#26262b"></i><i style="height:54%;background:#26262b"></i><i style="height:70%;background:#26262b"></i><i style="height:60%;background:#26262b"></i><i style="height:74%;background:#26262b"></i><i style="height:66%;background:#26262b"></i><i style="height:80%;background:#26262b"></i><i style="height:86%;background:#7aa2ff"></i></div></div><div class="meta"><div><h2>Management report</h2><p>monthly_report.pbix · Power BI</p></div><span>Soon</span></div></a>
+<a class="card" href="#work"><div class="thumb"><svg viewBox="0 0 400 260" aria-hidden="true"><g stroke="#1f1f23"><line x1="0" y1="60" x2="400" y2="60"/><line x1="0" y1="130" x2="400" y2="130"/><line x1="0" y1="200" x2="400" y2="200"/></g><path d="M0 220 C60 210 90 190 130 180 S210 150 250 120 S330 60 400 30" fill="none" stroke="#7aa2ff" stroke-width="3"/><path d="M0 230 C70 226 120 220 170 205 S280 185 400 160" fill="none" stroke="#3f3f46" stroke-width="2"/><circle cx="400" cy="30" r="6" fill="#7aa2ff"/></svg></div><div class="meta"><div><h2>Where data centers are rising</h2><p>data_centers.ipynb · Python</p></div><span>Soon</span></div></a>
+<a class="card" href="#work"><div class="thumb"><div class="g"><b></b><b></b><b class="a"></b><div class="wide"><i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i class="a" style="height:85%"></i></div><b></b></div></div><div class="meta"><div><h2>Is VDC worth it?</h2><p>vdc_roi.ipynb · Thesis</p></div><span>2027</span></div></a>
+</main>
+<footer>Isaque Alves · Lisbon</footer>
+</div>
+</body>
+</html>
