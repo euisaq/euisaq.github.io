@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who emits the CO₂? · Isaque Alves</title>
+<meta name="description" content="Interactive map and charts of CO₂ emissions per person by country, 1990 to 2024, using Our World in Data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0a0a0b;color:#ededed;font:16px/1.6 Geist,Inter,system-ui,sans-serif}
+a{color:#ededed}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{padding:28px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#a1a1aa;font-size:15px}nav a:hover{color:#fff}
+.mono{font-family:'Geist Mono',monospace}
+header{padding:40px 0 32px}
+.kicker{font-family:'Geist Mono',monospace;font-size:13px;color:#8a8a94;margin:0 0 14px}
+h1{margin:0 0 18px;font-size:clamp(34px,5vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.035em}
+.lead{font-size:18px;color:#c4c4cc;max-width:62ch;margin:0}
+.lead b{color:#fff;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:36px 0 48px}
+.stat{border:1px solid #1c1c20;background:#121214;border-radius:12px;padding:18px 20px}
+.stat .v{font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .l{color:#8a8a94;font-size:14px}
+.card{border:1px solid #1c1c20;background:#121214;border-radius:12px;padding:22px;margin-bottom:16px;position:relative}
+.card h2{margin:0 0 4px;font-size:20px;font-weight:500;letter-spacing:-.01em}
+.card .note{margin:0 0 16px;color:#8a8a94;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.btn{background:#ededed;color:#0a0a0b;border:0;border-radius:8px;padding:10px 16px;font:500 15px Geist,sans-serif;cursor:pointer;min-height:44px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:2px solid #7aa2ff;outline-offset:2px}
+input[type=range]{flex:1;min-width:160px;accent-color:#7aa2ff;height:44px}
+.year{font-family:'Geist Mono',monospace;font-size:28px;min-width:72px;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%}
+svg text{fill:#8a8a94;font:13px Geist,sans-serif}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#8a8a94;margin-top:10px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:#1c1c20;border:1px solid #2e2e33;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.45;opacity:0;white-space:nowrap;z-index:5}
+.tip b{font-weight:500;color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+select{background:#0a0a0b;color:#ededed;border:1px solid #2e2e33;border-radius:8px;padding:10px 12px;font:16px Geist,sans-serif;min-height:44px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #2e2e33;background:transparent;color:#ededed;border-radius:999px;padding:6px 12px;font:14px Geist,sans-serif;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip span{color:#8a8a94}
+footer{border-top:1px solid #1c1c20;margin-top:48px;padding:28px 0 48px;color:#8a8a94;font-size:14px;display:grid;gap:8px}
+footer a{color:#c4c4cc}
+.loading{color:#8a8a94;font-size:14px;padding:40px 0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="../">← Isaque Alves</a><a href="https://github.com/euisaq/euisaq.github.io/tree/main/world-in-numbers">Source on GitHub</a></nav>
+
+<header>
+<p class="kicker">world_in_numbers · CO₂ · 1990–2024</p>
+<h1>Who emits the CO₂?</h1>
+<p class="lead" id="lead">Loading the data…</p>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="card" id="map-card">
+  <h2>CO₂ per person, by country</h2>
+  <p class="note">Tonnes of CO₂ from fossil fuels and industry, per person. Drag the slider or press play to watch 35 years go by. Hover or tap a country for its numbers.</p>
+  <div class="controls">
+    <button class="btn" id="play" type="button">▶ Play</button>
+    <input type="range" id="yr" min="1990" max="2024" step="1" value="2024" aria-label="Year">
+    <span class="year" id="yrLabel">2024</span>
+  </div>
+  <svg id="map" role="img" aria-label="World map coloured by CO₂ emissions per person in the selected year"></svg>
+  <div class="legend" id="mapLegend"></div>
+  <div class="tip" id="mapTip"></div>
+</div>
+
+<div class="grid2">
+  <div class="card" id="trend-card">
+    <h2>How countries changed since 1990</h2>
+    <p class="note">Tonnes per person. Add or remove countries to compare.</p>
+    <div class="controls">
+      <select id="add" aria-label="Add a country"><option value="">Add a country…</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <svg id="trend" role="img" aria-label="Line chart of CO₂ per person over time for the selected countries"></svg>
+    <div class="tip" id="trendTip"></div>
+  </div>
+  <div class="card" id="top-card">
+    <h2>Top 10 per person in <span id="topYear">2024</span></h2>
+    <p class="note">Countries with over 1 million people. Follows the year on the map.</p>
+    <svg id="top" role="img" aria-label="Bar chart of the ten countries with the highest CO₂ per person in the selected year"></svg>
+  </div>
+</div>
+
+<footer>
+  <div>Data: <a href="https://github.com/owid/co2-data">Our World in Data, CO₂ and Greenhouse Gas Emissions dataset</a>, based on the Global Carbon Project. Licensed CC BY 4.0. Emissions from land-use change are not included.</div>
+  <div>Built by Isaque Alves with D3.js. Map: Natural Earth via the D3 Graph Gallery.</div>
+</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+{
+const fmt1=d3.format(',.1f'),fmt0=d3.format(',.0f');
+const ALIAS={SDS:'SSD'};
+const DEFAULTS=['CHN','USA','IND','BRA','DEU','PRT'];
+const PAL=['#7aa2ff','#f2a65a','#6fd3a5','#e879a6','#c4b5fd','#facc15','#5eead4','#fb7185'];
+const breaks=[1,2,5,10,15,20];
+const colors=['#1a2033','#22305a','#2e4a8f','#4a6fd1','#7aa2ff','#b3c8ff','#eef2ff'];
+const color=d3.scaleThreshold(breaks,colors);
+
+Promise.all([d3.csv('co2.csv',d3.autoType),d3.json('world.geojson')]).then(([rows,geo])=>{
+  rows=rows.filter(r=>r.co2_per_capita!=null);
+  const byIso=d3.group(rows,r=>r.iso3);
+  const byYear=d3.group(rows,r=>r.year);
+  const name=new Map(rows.map(r=>[r.iso3,r.country]));
+  const val=(iso,y)=>{const a=byIso.get(iso);return a&&a.find(r=>r.year===y);};
+  geo.features.forEach(f=>{f.iso=ALIAS[f.id]||f.id;});
+  geo.features=geo.features.filter(f=>f.id!=='ATA');
+
+  // Headline, from the data
+  const w=(y)=>{const r=rows.filter(d=>d.year===y&&d.co2_mt!=null);return d3.sum(r,d=>d.co2_mt);};
+  const pc=(iso,y)=>val(iso,y)?.co2_per_capita;
+  const t90=w(1990),t24=w(2024);
+  const chinaShare=val('CHN',2024).co2_mt/t24;
+  const lead=document.getElementById('lead');
+  lead.innerHTML='';
+  const parts=[['Since 1990, the world\'s CO₂ emissions grew by ',''],[fmt0(100*(t24/t90-1))+'%','b'],['. The big shift is where they come from: China went from ',''],[fmt1(pc('CHN',1990))+' to '+fmt1(pc('CHN',2024))+' tonnes per person','b'],[', while the United States fell from ',''],[fmt1(pc('USA',1990))+' to '+fmt1(pc('USA',2024)),'b'],['. Brazil sits at ',''],[fmt1(pc('BRA',2024))+' tonnes','b'],[', about half the world average.','']];
+  parts.forEach(([t,tag])=>{const n=tag?document.createElement(tag):document.createTextNode(t);if(tag)n.textContent=t;lead.appendChild(n);});
+
+  const stats=[[d3.format('.1f')(t24/1000)+' bn t','From all countries, 2024'],[fmt0(100*chinaShare)+'%','Share from China'],[fmt1(d3.sum(rows.filter(d=>d.year===2024&&d.co2_mt!=null),d=>d.co2_mt)/d3.sum(rows.filter(d=>d.year===2024&&d.co2_mt!=null&&d.population),d=>d.population)*1e6)+' t','Per person, world average'],[String(byYear.get(2024).length),'Countries covered']];
+  const st=document.getElementById('stats');
+  stats.forEach(([v,l])=>{const c=document.createElement('div');c.className='stat';const a=document.createElement('div');a.className='v';a.textContent=v;const b=document.createElement('div');b.className='l';b.textContent=l;c.append(a,b);st.appendChild(c);});
+
+  // Map
+  const svg=d3.select('#map'),tip=document.getElementById('mapTip'),card=document.getElementById('map-card');
+  let year=2024;
+  const paths=svg.append('g');
+  function drawMap(){
+    const W=svg.node().clientWidth,H=Math.round(W*0.5);
+    svg.attr('viewBox',[0,0,W,H]).attr('height',H);
+    const proj=d3.geoNaturalEarth1().fitSize([W,H],geo),path=d3.geoPath(proj);
+    paths.selectAll('path').data(geo.features).join('path').attr('d',path).attr('stroke','#0a0a0b').attr('stroke-width',.5);
+    paint();
+  }
+  function paint(){
+    const yr=byYear.get(year)||[];
+    const rank=new Map(yr.filter(d=>d.population>1e6).sort((a,b)=>b.co2_per_capita-a.co2_per_capita).map((d,i)=>[d.iso3,i+1]));
+    paths.selectAll('path').attr('fill',f=>{const v=val(f.iso,year);return v?color(v.co2_per_capita):'#26262b';})
+      .on('pointermove',(ev,f)=>{
+        const v=val(f.iso,year),b=card.getBoundingClientRect();
+        tip.innerHTML='';const h=document.createElement('b');h.textContent=(name.get(f.iso)||f.properties.name)+' · '+year;tip.appendChild(h);
+        const lines=v?[fmt1(v.co2_per_capita)+' t per person',v.co2_mt!=null?fmt0(v.co2_mt)+' Mt in total':'',rank.get(f.iso)?'#'+rank.get(f.iso)+' per person':'']:['No data'];
+        lines.filter(Boolean).forEach(s=>{tip.appendChild(document.createElement('br'));tip.appendChild(document.createTextNode(s));});
+        tip.style.opacity=1;const x=ev.clientX-b.left,y=ev.clientY-b.top;
+        tip.style.left=Math.min(Math.max(8,x+14),b.width-tip.offsetWidth-8)+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-10)+'px';
+      }).on('pointerleave',()=>tip.style.opacity=0);
+    document.getElementById('yrLabel').textContent=year;
+    document.getElementById('topYear').textContent=year;
+    drawTop();
+  }
+  const lg=document.getElementById('mapLegend');
+  colors.forEach((c,i)=>{const s=document.createElement('span');const k=document.createElement('i');k.style.background=c;s.appendChild(k);s.appendChild(document.createTextNode(i===0?'under '+breaks[0]+' t':i===colors.length-1?breaks[i-1]+' t +':breaks[i-1]+'–'+breaks[i]+' t'));lg.appendChild(s);});
+  const nd=document.createElement('span');const nk=document.createElement('i');nk.style.background='#26262b';nd.append(nk,'no data');lg.appendChild(nd);
+
+  const slider=document.getElementById('yr'),play=document.getElementById('play');let timer=null;
+  slider.addEventListener('input',()=>{year=+slider.value;paint();});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  play.addEventListener('click',()=>{
+    if(timer){clearInterval(timer);timer=null;play.textContent='▶ Play';return;}
+    if(year>=2024)year=1989;play.textContent='❚❚ Pause';
+    timer=setInterval(()=>{year++;slider.value=year;paint();if(year>=2024){clearInterval(timer);timer=null;play.textContent='▶ Play';}},reduce.matches?900:350);
+  });
+
+  // Top 10
+  const top=d3.select('#top');
+  function drawTop(){
+    const W=top.node().clientWidth,rows10=(byYear.get(year)||[]).filter(d=>d.population>1e6).sort((a,b)=>b.co2_per_capita-a.co2_per_capita).slice(0,10);
+    const bh=26,gap=8,lw=Math.min(170,W*0.42),H=rows10.length*(bh+gap);
+    top.attr('viewBox',[0,0,W,H]).attr('height',H);
+    const x=d3.scaleLinear().domain([0,d3.max(rows10,d=>d.co2_per_capita)||1]).range([0,Math.max(10,W-lw-60)]);
+    const g=top.selectAll('g.row').data(rows10,d=>d.iso3).join(e=>{const g=e.append('g').attr('class','row');g.append('text').attr('class','n');g.append('rect');g.append('text').attr('class','v');return g;});
+    g.attr('transform',(d,i)=>`translate(0,${i*(bh+gap)})`);
+    g.select('text.n').attr('y',bh/2+5).text(d=>d.country.length>22?d.country.slice(0,21)+'…':d.country);
+    g.select('rect').attr('x',lw).attr('height',bh).attr('rx',3).attr('width',d=>x(d.co2_per_capita)).attr('fill',d=>d.iso3==='BRA'?'#f2a65a':'#7aa2ff');
+    g.select('text.v').attr('y',bh/2+5).attr('x',d=>lw+x(d.co2_per_capita)+6).attr('fill','#ededed').text(d=>fmt1(d.co2_per_capita)+' t');
+  }
+
+  // Trend
+  const sel=document.getElementById('add'),chips=document.getElementById('chips'),tsvg=d3.select('#trend'),ttip=document.getElementById('trendTip'),tcard=document.getElementById('trend-card');
+  let picked=DEFAULTS.filter(i=>byIso.has(i));
+  [...name].sort((a,b)=>d3.ascending(a[1],b[1])).forEach(([iso,n])=>sel.add(new Option(n,iso)));
+  sel.addEventListener('change',()=>{if(sel.value&&!picked.includes(sel.value)&&picked.length<8){picked.push(sel.value);drawTrend();}sel.value='';});
+  function drawTrend(){
+    chips.innerHTML='';
+    picked.forEach((iso,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';const k=document.createElement('i');k.style.background=PAL[i];const s=document.createElement('span');s.textContent='×';b.append(k,name.get(iso),s);b.setAttribute('aria-label','Remove '+name.get(iso));b.addEventListener('click',()=>{picked=picked.filter(p=>p!==iso);drawTrend();});chips.appendChild(b);});
+    const W=tsvg.node().clientWidth,H=300,m={t:16,r:56,b:28,l:34};
+    tsvg.selectAll('*').remove();tsvg.attr('viewBox',[0,0,W,H]).attr('height',H);
+    const series=picked.map(iso=>byIso.get(iso).filter(d=>d.year>=1990).sort((a,b)=>a.year-b.year));
+    const x=d3.scaleLinear().domain([1990,2024]).range([m.l,W-m.r]),y=d3.scaleLinear().domain([0,d3.max(series.flat(),d=>d.co2_per_capita)||1]).nice().range([H-m.b,m.t]);
+    tsvg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(Math.max(3,Math.floor(W/90))).tickFormat(d3.format('d')).tickSizeOuter(0)).call(g=>{g.select('.domain').attr('stroke','#2e2e33');g.selectAll('line').attr('stroke','#2e2e33');});
+    tsvg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r))).call(g=>{g.select('.domain').remove();g.selectAll('line').attr('stroke','#1c1c20');});
+    series.forEach((s,i)=>{
+      tsvg.append('path').datum(s).attr('fill','none').attr('stroke',PAL[i]).attr('stroke-width',2).attr('d',d3.line(d=>x(d.year),d=>y(d.co2_per_capita)));
+    });
+    // end labels, nudged apart
+    const ends=series.map((s,i)=>({i,iso:picked[i],y:y(s[s.length-1].co2_per_capita)})).sort((a,b)=>a.y-b.y);
+    for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<14)ends[k].y=ends[k-1].y+14;
+    ends.forEach(e=>tsvg.append('text').attr('x',W-m.r+6).attr('y',e.y+4).attr('fill',PAL[e.i]).style('fill',PAL[e.i]).text(e.iso));
+    const rule=tsvg.append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke','#3a3a42').style('opacity',0);
+    tsvg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
+      .on('pointermove',ev=>{
+        const [px]=d3.pointer(ev),yr=Math.round(x.invert(px)),b=tcard.getBoundingClientRect();
+        rule.attr('x1',x(yr)).attr('x2',x(yr)).style('opacity',1);
+        ttip.innerHTML='';const h=document.createElement('b');h.textContent=yr;ttip.appendChild(h);
+        picked.map((iso,i)=>[i,iso,val(iso,yr)]).filter(d=>d[2]).sort((a,b)=>b[2].co2_per_capita-a[2].co2_per_capita).forEach(([i,iso,v])=>{ttip.appendChild(document.createElement('br'));const sw=document.createElement('span');sw.textContent='● ';sw.style.color=PAL[i];ttip.appendChild(sw);ttip.appendChild(document.createTextNode(name.get(iso)+': '+fmt1(v.co2_per_capita)+' t'));});
+        ttip.style.opacity=1;const cx=ev.clientX-b.left,cy=ev.clientY-b.top;
+        ttip.style.left=Math.min(Math.max(8,cx+14),b.width-ttip.offsetWidth-8)+'px';ttip.style.top=Math.max(8,cy-ttip.offsetHeight-10)+'px';
+      }).on('pointerleave',()=>{ttip.style.opacity=0;rule.style('opacity',0);});
+  }
+
+  drawMap();drawTrend();
+  const ro=new ResizeObserver(()=>{drawMap();drawTrend();});ro.observe(document.querySelector('.wrap'));
+}).catch(err=>{document.getElementById('lead').textContent='The data could not be loaded. Please refresh the page.';console.error(err);});
+}
+</script>
+</body>
+</html>
